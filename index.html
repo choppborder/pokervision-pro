@@ -188,6 +188,7 @@
             position: fixed;
             inset: 0;
             z-index: 1000;
+            background: linear-gradient(135deg, #0f0f0f 0%, #1a0a0a 100%);
         }
 
         .app-container.active {
@@ -411,7 +412,7 @@
             background: rgba(255, 255, 255, 0.1);
             border: 3px dashed rgba(255, 255, 255, 0.3);
             backdrop-filter: blur(10px);
-            animation: pulse 1.5s ease-in-out infinite;
+            color: rgba(255, 255, 255, 0.5);
         }
 
         @keyframes cardFlip {
@@ -810,7 +811,7 @@
         <h1>Poker<span style="color: #ef4444;">Vision</span></h1>
         <p class="subtitle">Análise profissional de probabilidades no Texas Hold'em em tempo real</p>
         
-        <button class="cta-button" onclick="startApp()">
+        <button class="cta-button" id="startBtn">
             🎰 COMEÇAR AGORA
         </button>
 
@@ -846,4 +847,519 @@
                     <p style="color: #9ca3af; font-size: 0.9rem;">Análise profissional em tempo real</p>
                 </div>
 
-                <label style="color: white; font-weight: bold; display
+                <label style="color: white; font-weight: bold; display: block; margin-bottom: 15px; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px;">
+                    👥 Oponentes na Mesa
+                </label>
+                
+                <div class="players-grid" id="playersGrid">
+                    <button class="player-btn" data-players="1">1</button>
+                    <button class="player-btn active" data-players="2">2</button>
+                    <button class="player-btn" data-players="3">3</button>
+                    <button class="player-btn" data-players="6">6</button>
+                    <button class="player-btn" data-players="9">9</button>
+                </div>
+                <p id="playerLabel" style="text-align: center; color: #6b7280; font-size: 0.85rem; margin-bottom: 30px;">Você vs 2 jogadores</p>
+
+                <div class="mode-buttons">
+                    <button class="mode-btn green" data-mode="physical-real">
+                        <div>
+                            <div style="font-size: 0.9rem; font-weight: bold;">🎴 Mesa Real</div>
+                            <div style="font-size: 0.75rem; color: #9ca3af; margin-top: 5px;">Filmar cartas físicas na mesa</div>
+                        </div>
+                        <div style="font-size: 1.5rem;">🃏</div>
+                    </button>
+
+                    <button class="mode-btn blue" data-mode="physical-screen">
+                        <div>
+                            <div style="font-size: 0.9rem; font-weight: bold;">💻 Filmar Tela do PC</div>
+                            <div style="font-size: 0.75rem; color: #9ca3af; margin-top: 5px;">Apontar celular para monitor</div>
+                        </div>
+                        <div style="font-size: 1.5rem;">🖥️</div>
+                    </button>
+
+                    <button class="mode-btn purple" data-mode="screen-capture">
+                        <div>
+                            <div style="font-size: 0.9rem; font-weight: bold;">📱 Captura de Tela</div>
+                            <div style="font-size: 0.75rem; color: #9ca3af; margin-top: 5px;">Analisar jogo na sua tela</div>
+                        </div>
+                        <div style="font-size: 1.5rem;">📲</div>
+                    </button>
+                </div>
+
+                <div style="padding: 15px; background: rgba(55, 65, 81, 0.5); border-radius: 12px; border: 1px solid rgba(75, 85, 99, 0.5);">
+                    <p style="font-size: 0.85rem; color: #9ca3af; line-height: 1.6;">
+                        <strong style="color: #ef4444;">💡 Escolha o modo ideal:</strong><br>
+                        <span style="font-size: 0.75rem;">
+                        Mesa Real para jogos presenciais • Filmar Tela para poker online em outro dispositivo • Captura para análise no mesmo dispositivo
+                        </span>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="camera-screen" id="cameraScreen">
+            <div class="video-container">
+                <video id="video" autoplay playsinline></video>
+                <div class="overlay"></div>
+                
+                <div class="header-bar">
+                    <div class="header-info">
+                        <div class="setup-logo" style="width: 50px; height: 50px;">
+                            <div class="logo-bg" style="width: 50px; height: 50px;"></div>
+                            <div class="logo-front" style="width: 50px; height: 50px; font-size: 24px;">♦</div>
+                        </div>
+                        <div>
+                            <div style="font-size: 0.85rem; font-weight: bold; display: flex; align-items: center;">
+                                <span id="modeLabel">Mesa Real</span>
+                                <span id="premiumBadge" style="display: none;" class="premium-badge">👑 PRO</span>
+                            </div>
+                            <div style="font-size: 0.75rem; color: #9ca3af; display: flex; align-items: center;">
+                                <span id="playersInfo">2 oponentes</span>
+                                <span id="scansLeft" class="free-scans-left" style="display: none;">⚡ <span id="scansCount">3</span> grátis</span>
+                            </div>
+                        </div>
+                    </div>
+                    <button class="back-btn" id="backBtn">Sair</button>
+                </div>
+
+                <div class="content-area" id="contentArea">
+                    <div class="instruction-box" id="instructions">
+                        <div class="instruction-icon">⚠️</div>
+                        <h3 style="font-size: 1.5rem; margin-bottom: 15px;">Posicione suas cartas</h3>
+                        <p style="color: #9ca3af; line-height: 1.6;">Mantenha as cartas visíveis e bem iluminadas para análise precisa</p>
+                        <button class="scan-btn" id="scanBtn">▶ ANALISAR AGORA</button>
+                    </div>
+                </div>
+
+                <div class="corner-guides">
+                    <div class="corner tl"></div>
+                    <div class="corner tr"></div>
+                    <div class="corner bl"></div>
+                    <div class="corner br"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="premiumModal">
+        <div class="modal-content">
+            <button class="modal-close" id="modalClose">×</button>
+            
+            <div class="modal-crown">👑</div>
+            <h2 class="modal-title">Upgrade para PRO</h2>
+            <p class="modal-subtitle">Análises ilimitadas e recursos exclusivos</p>
+
+            <div class="pricing-cards">
+                <div class="pricing-card" data-plan="free">
+                    <div class="pricing-header">
+                        <div class="pricing-name">Grátis</div>
+                        <div>
+                            <div class="pricing-price">R$ 0</div>
+                            <div class="pricing-period">para sempre</div>
+                        </div>
+                    </div>
+                    <ul class="pricing-features">
+                        <li>3 análises gratuitas</li>
+                        <li>Modo Mesa Real</li>
+                        <li>Probabilidades básicas</li>
+                        <li>Suporte por email</li>
+                    </ul>
+                </div>
+
+                <div class="pricing-card popular">
+                    <div class="pricing-header">
+                        <div class="pricing-name">Pro Mensal</div>
+                        <div>
+                            <div class="pricing-price">R$ 9,90</div>
+                            <div class="pricing-period">/mês</div>
+                        </div>
+                    </div>
+                    <ul class="pricing-features">
+                        <li>Análises ilimitadas</li>
+                        <li>Todos os 3 modos</li>
+                        <li>Histórico de mãos</li>
+                        <li>Sem anúncios</li>
+                        <li>Suporte prioritário</li>
+                        <li>Estatísticas avançadas</li>
+                    </ul>
+                    <button class="buy-btn popular" data-plan="monthly">ASSINAR PRO</button>
+                </div>
+
+                <div class="pricing-card">
+                    <div class="pricing-header">
+                        <div class="pricing-name">Vitalício</div>
+                        <div>
+                            <div class="pricing-price">R$ 49,90</div>
+                            <div class="pricing-period">pagamento único</div>
+                        </div>
+                    </div>
+                    <ul class="pricing-features">
+                        <li>Tudo do Pro Mensal</li>
+                        <li>Acesso vitalício</li>
+                        <li>Atualizações futuras</li>
+                        <li>Economize 50%</li>
+                        <li>Badge exclusivo 👑</li>
+                    </ul>
+                    <button class="buy-btn" data-plan="lifetime">COMPRAR VITALÍCIO</button>
+                </div>
+            </div>
+
+            <div style="text-align: center; padding: 15px; background: rgba(59, 130, 246, 0.1); border-radius: 12px; border: 1px solid rgba(59, 130, 246, 0.3);">
+                <p style="color: #60a5fa; font-size: 0.85rem; margin: 0;">
+                    🔒 Pagamento 100% seguro • Garantia de 7 dias • Cancele quando quiser
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Estado global
+        let selectedPlayers = 2;
+        let currentMode = null;
+        let videoStream = null;
+        let scanCount = 0;
+        let isPremium = false;
+
+        const handProbs = {
+            'AA': { 1: 85, 2: 73, 3: 64, 6: 49, 9: 35 },
+            'KK': { 1: 82, 2: 69, 3: 60, 6: 45, 9: 32 },
+            'QQ': { 1: 80, 2: 66, 3: 57, 6: 42, 9: 30 },
+            'JJ': { 1: 77, 2: 63, 3: 54, 6: 39, 9: 28 },
+            'TT': { 1: 75, 2: 60, 3: 51, 6: 36, 9: 26 },
+            '99': { 1: 72, 2: 57, 3: 48, 6: 33, 9: 24 },
+            '88': { 1: 69, 2: 54, 3: 45, 6: 31, 9: 22 },
+            '77': { 1: 66, 2: 51, 3: 42, 6: 28, 9: 20 },
+            '66': { 1: 63, 2: 48, 3: 39, 6: 26, 9: 18 },
+            '55': { 1: 60, 2: 45, 3: 36, 6: 24, 9: 17 },
+            '44': { 1: 57, 2: 42, 3: 34, 6: 22, 9: 15 },
+            '33': { 1: 54, 2: 39, 3: 31, 6: 20, 9: 14 },
+            '22': { 1: 51, 2: 36, 3: 29, 6: 19, 9: 13 },
+            'AKs': { 1: 67, 2: 54, 3: 46, 6: 32, 9: 23 },
+            'AQs': { 1: 66, 2: 53, 3: 45, 6: 31, 9: 22 },
+            'AJs': { 1: 65, 2: 52, 3: 43, 6: 29, 9: 21 },
+            'ATs': { 1: 64, 2: 51, 3: 42, 6: 28, 9: 20 },
+            'AKo': { 1: 65, 2: 51, 3: 43, 6: 29, 9: 21 },
+            'AQo': { 1: 64, 2: 50, 3: 42, 6: 28, 9: 20 },
+            'KQs': { 1: 63, 2: 50, 3: 42, 6: 28, 9: 20 },
+            'default': { 1: 50, 2: 35, 3: 28, 6: 18, 9: 12 }
+        };
+
+        // Inicialização
+        document.addEventListener('DOMContentLoaded', function() {
+            loadUserData();
+            setupEventListeners();
+        });
+
+        function setupEventListeners() {
+            // Botão começar agora
+            document.getElementById('startBtn').addEventListener('click', startApp);
+
+            // Botões de seleção de jogadores
+            document.querySelectorAll('.player-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    selectPlayers(parseInt(this.getAttribute('data-players')));
+                });
+            });
+
+            // Botões de modo de câmera
+            document.querySelectorAll('.mode-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    startCamera(this.getAttribute('data-mode'));
+                });
+            });
+
+            // Botão voltar
+            document.getElementById('backBtn').addEventListener('click', goBack);
+
+            // Botão escanear
+            document.getElementById('scanBtn').addEventListener('click', scanCards);
+
+            // Botão fechar modal
+            document.getElementById('modalClose').addEventListener('click', closeModal);
+
+            // Fechar modal ao clicar fora
+            document.getElementById('premiumModal').addEventListener('click', function(e) {
+                if (e.target === this) closeModal();
+            });
+
+            // Botões de compra
+            document.querySelectorAll('[data-plan]').forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    selectPlan(this.getAttribute('data-plan'));
+                });
+            });
+        }
+
+        function loadUserData() {
+            try {
+                const savedScans = localStorage.getItem('pokervision_scans');
+                const savedPremium = localStorage.getItem('pokervision_premium');
+                scanCount = savedScans ? parseInt(savedScans) : 0;
+                isPremium = savedPremium === 'true';
+                updateUI();
+            } catch (e) {
+                console.log('LocalStorage não disponível');
+            }
+        }
+
+        function updateUI() {
+            const scansLeftEl = document.getElementById('scansLeft');
+            const scansCountEl = document.getElementById('scansCount');
+            const premiumBadgeEl = document.getElementById('premiumBadge');
+
+            if (!scansLeftEl || !scansCountEl || !premiumBadgeEl) return;
+
+            if (isPremium) {
+                scansLeftEl.style.display = 'none';
+                premiumBadgeEl.style.display = 'inline-flex';
+            } else {
+                const scansRemaining = Math.max(0, 3 - scanCount);
+                scansCountEl.textContent = scansRemaining;
+                scansLeftEl.style.display = scansRemaining > 0 ? 'inline-flex' : 'none';
+                premiumBadgeEl.style.display = 'none';
+            }
+        }
+
+        function startApp() {
+            document.getElementById('landing').style.display = 'none';
+            document.getElementById('appContainer').classList.add('active');
+        }
+
+        function selectPlayers(num) {
+            selectedPlayers = num;
+            document.querySelectorAll('.player-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            document.getElementById('playerLabel').textContent = 
+                num === 1 ? 'Heads-up (1v1)' : `Você vs ${num} jogadores`;
+        }
+
+        async function startCamera(mode) {
+            currentMode = mode;
+            document.getElementById('setupScreen').classList.remove('active');
+            document.getElementById('cameraScreen').classList.add('active');
+
+            const modeLabels = {
+                'physical-real': 'Mesa Real',
+                'physical-screen': 'Filmando Tela PC',
+                'screen-capture': 'Captura de Tela'
+            };
+            
+            document.getElementById('modeLabel').textContent = modeLabels[mode];
+            document.getElementById('playersInfo').textContent = `${selectedPlayers} oponentes`;
+            updateUI();
+
+            try {
+                if (mode === 'screen-capture') {
+                    videoStream = await navigator.mediaDevices.getDisplayMedia({ video: true });
+                } else {
+                    videoStream = await navigator.mediaDevices.getUserMedia({ 
+                        video: { facingMode: 'environment' } 
+                    });
+                }
+                const videoEl = document.getElementById('video');
+                if (videoEl) videoEl.srcObject = videoStream;
+            } catch (err) {
+                console.log('Câmera não disponível, usando modo demo');
+            }
+        }
+
+        function goBack() {
+            if (videoStream) {
+                videoStream.getTracks().forEach(track => track.stop());
+                videoStream = null;
+            }
+            document.getElementById('cameraScreen').classList.remove('active');
+            document.getElementById('setupScreen').classList.add('active');
+            resetScan();
+        }
+
+        function scanCards() {
+            if (!isPremium && scanCount >= 3) {
+                showPremiumModal();
+                return;
+            }
+
+            if (!isPremium) {
+                scanCount++;
+                try {
+                    localStorage.setItem('pokervision_scans', scanCount);
+                } catch (e) {
+                    console.log('Não foi possível salvar');
+                }
+                updateUI();
+            }
+
+            const instructionsEl = document.getElementById('instructions');
+            if (instructionsEl) instructionsEl.style.display = 'none';
+            
+            const contentArea = document.getElementById('contentArea');
+            if (!contentArea) return;
+
+            contentArea.innerHTML = `
+                <div class="scanning-spinner">
+                    <div class="spinner"></div>
+                    <h3 style="font-size: 1.3rem; margin-bottom: 5px;">Detectando cartas...</h3>
+                    <p style="color: #9ca3af; font-size: 0.9rem;">Aguarde alguns instantes</p>
+                </div>
+            `;
+
+            setTimeout(() => {
+                const cards = generateRandomCards();
+                showCards(cards);
+            }, 1500);
+        }
+
+        function generateRandomCards() {
+            const values = ['A', 'K', 'Q', 'J', 'T', '9', '8', '7', '6', '5', '4', '3', '2'];
+            const suits = ['♠', '♥', '♦', '♣'];
+            return [
+                { value: values[Math.floor(Math.random() * values.length)], suit: suits[Math.floor(Math.random() * suits.length)] },
+                { value: values[Math.floor(Math.random() * values.length)], suit: suits[Math.floor(Math.random() * suits.length)] }
+            ];
+        }
+
+        function showCards(cards) {
+            const contentArea = document.getElementById('contentArea');
+            if (!contentArea) return;
+
+            contentArea.innerHTML = `<div><div class="cards-container"><div class="card empty">?</div><div class="card empty">?</div></div></div>`;
+
+            setTimeout(() => {
+                const cardsContainer = document.querySelector('.cards-container');
+                if (!cardsContainer) return;
+
+                cardsContainer.innerHTML = `
+                    <div class="card ${['♥', '♦'].includes(cards[0].suit) ? 'red' : 'black'}">
+                        <div>${cards[0].value}</div><div style="font-size: 2rem;">${cards[0].suit}</div>
+                    </div>
+                    <div class="card empty">?</div>
+                `;
+
+                setTimeout(() => {
+                    cardsContainer.innerHTML = `
+                        <div class="card ${['♥', '♦'].includes(cards[0].suit) ? 'red' : 'black'}">
+                            <div>${cards[0].value}</div><div style="font-size: 2rem;">${cards[0].suit}</div>
+                        </div>
+                        <div class="card ${['♥', '♦'].includes(cards[1].suit) ? 'red' : 'black'}">
+                            <div>${cards[1].value}</div><div style="font-size: 2rem;">${cards[1].suit}</div>
+                        </div>
+                    `;
+                    setTimeout(() => showProbability(cards), 500);
+                }, 800);
+            }, 100);
+        }
+
+        function showProbability(cards) {
+            const prob = calculateProbability(cards);
+            const color = getProbabilityColor(prob);
+            const status = getProbabilityStatus(prob);
+            
+            const contentArea = document.getElementById('contentArea');
+            if (!contentArea) return;
+
+            contentArea.innerHTML = `
+                <div>
+                    <div class="cards-container">
+                        <div class="card ${['♥', '♦'].includes(cards[0].suit) ? 'red' : 'black'}">
+                            <div>${cards[0].value}</div><div style="font-size: 2rem;">${cards[0].suit}</div>
+                        </div>
+                        <div class="card ${['♥', '♦'].includes(cards[1].suit) ? 'red' : 'black'}">
+                            <div>${cards[1].value}</div><div style="font-size: 2rem;">${cards[1].suit}</div>
+                        </div>
+                    </div>
+                    <div class="probability-display" style="border-color: ${color};">
+                        <div class="prob-label">📊 Probabilidade de Vitória</div>
+                        <div class="prob-value" style="color: ${color};">${prob}%</div>
+                        <div class="prob-status" style="background: ${color};">${status}</div>
+                    </div>
+                    <button class="reset-btn" onclick="resetScan()">🔄 Nova Análise</button>
+                </div>
+            `;
+        }
+
+        function calculateProbability(cards) {
+            let handKey = '';
+            if (cards[0].value === cards[1].value) {
+                handKey = cards[0].value + cards[0].value;
+            } else {
+                const suited = cards[0].suit === cards[1].suit ? 's' : 'o';
+                const values = [cards[0].value, cards[1].value];
+                const cardOrder = ['A', 'K', 'Q', 'J', 'T', '9', '8', '7', '6', '5', '4', '3', '2'];
+                values.sort((a, b) => cardOrder.indexOf(a) - cardOrder.indexOf(b));
+                handKey = values[0] + values[1] + suited;
+            }
+            const probs = handProbs[handKey] || handProbs['default'];
+            return probs[selectedPlayers] || probs[1];
+        }
+
+        function getProbabilityColor(prob) {
+            if (prob >= 60) return '#10b981';
+            if (prob >= 40) return '#f59e0b';
+            return '#ef4444';
+        }
+
+        function getProbabilityStatus(prob) {
+            if (prob >= 60) return 'JOGUE';
+            if (prob >= 40) return 'CUIDADO';
+            return 'FOLDE';
+        }
+
+        function resetScan() {
+            const contentArea = document.getElementById('contentArea');
+            if (!contentArea) return;
+
+            contentArea.innerHTML = `
+                <div class="instruction-box" id="instructions">
+                    <div class="instruction-icon">⚠️</div>
+                    <h3 style="font-size: 1.5rem; margin-bottom: 15px;">Posicione suas cartas</h3>
+                    <p style="color: #9ca3af; line-height: 1.6;">Mantenha as cartas visíveis e bem iluminadas para análise precisa</p>
+                    <button class="scan-btn" id="scanBtn">▶ ANALISAR AGORA</button>
+                </div>
+            `;
+
+            // Re-adicionar event listener
+            const newScanBtn = document.getElementById('scanBtn');
+            if (newScanBtn) {
+                newScanBtn.addEventListener('click', scanCards);
+            }
+        }
+
+        function showPremiumModal() {
+            const modal = document.getElementById('premiumModal');
+            if (modal) modal.classList.add('active');
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('premiumModal');
+            if (modal) modal.classList.remove('active');
+        }
+
+        function selectPlan(plan) {
+            if (plan === 'free') {
+                closeModal();
+                return;
+            }
+
+            const prices = { 'monthly': '9.90', 'lifetime': '49.90' };
+            const planNames = { 'monthly': 'Pro Mensal', 'lifetime': 'Vitalício' };
+
+            // INTEGRAÇÃO DE PAGAMENTO - Descomente e configure:
+            // Mercado Pago: window.location.href = `https://mpago.la/seu-link-${plan}`;
+            // Stripe: window.location.href = `https://buy.stripe.com/seu-link-${plan}`;
+
+            if (confirm(`Deseja adquirir o plano ${planNames[plan]} por R$ ${prices[plan]}?\n\n(DEMO: Em produção, você será redirecionado para pagamento)`)) {
+                isPremium = true;
+                try {
+                    localStorage.setItem('pokervision_premium', 'true');
+                } catch (e) {
+                    console.log('Não foi possível salvar premium');
+                }
+                updateUI();
+                closeModal();
+                alert('🎉 Parabéns! Você agora é PRO!\n\nAnálises ilimitadas ativadas!');
+            }
+        }
+    </script>
+</body>
+</html>
